@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="./css/estilos.css">
+    <title>Livraria</title>
+</head>
+
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Livraria</h1>
+        </header>
+        <main>
+            <table id="tabela" class="tabela">
+                <thead>
+                    <th>ID</th>
+                    <th>TÍTULO</th>
+                    <th>AUTOR</th>
+                </thead>
+                <tbody id="corpo-tabela" class="corpo-tabela"></tbody>
+            </table>
+        </main>
+    </div>
+
+    <script type="module">
+        const url = "http://10.39.45.39:8080/v1/api/livros";
+
+        const corpoTabela = document.getElementById("corpo-tabela");
+
+        const resposta = await fetch(url);
+        const dados = await resposta.json();
+        
+        // Carregar os dados na tabela
+        dados.forEach(livro => {
+            const linha = document.createElement("tr");
+            const id = livro.id;
+            const titulo = livro.titulo;
+            const autor = livro.autor;
+
+            const tdId = document.createElement("td");
+            tdId.textContent = id;
+            linha.appendChild(tdId);
+
+            const tdTitulo = document.createElement("td");
+            tdTitulo.textContent = titulo;
+            linha.appendChild(tdTitulo);
+
+            const tdAutor = document.createElement("td");
+            tdAutor.textContent = autor;
+            linha.appendChild(tdAutor);
+
+            corpoTabela.appendChild(linha);
+        });
+
+    </script>
+
+</body>
+
+</html>
