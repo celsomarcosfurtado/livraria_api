@@ -11,8 +11,9 @@
 <body>
 
     <div class="container">
-        <header>
+        <header class="topo">
             <h1>Livraria</h1>
+            <button class="btn btn-primario">Cadastrar</button>
         </header>
         <main>
             <table id="tabela" class="tabela">
@@ -20,6 +21,7 @@
                     <th>ID</th>
                     <th>TÍTULO</th>
                     <th>AUTOR</th>
+                    <th></th>
                 </thead>
                 <tbody id="corpo-tabela" class="corpo-tabela"></tbody>
             </table>
@@ -37,6 +39,15 @@
         // Carregar os dados na tabela
         dados.forEach(livro => {
             const linha = document.createElement("tr");
+            const btnExcluir = document.createElement("button");
+            const btnEditar = document.createElement("button");
+
+            btnExcluir.innerText = "Excluir";
+            btnExcluir.classList.add("btn", "btn-excluir");
+
+            btnEditar.innerText = "Editar";
+            btnEditar.classList.add("btn", "btn-editar");
+
             const id = livro.id;
             const titulo = livro.titulo;
             const autor = livro.autor;
@@ -52,6 +63,12 @@
             const tdAutor = document.createElement("td");
             tdAutor.textContent = autor;
             linha.appendChild(tdAutor);
+
+            const tdAcoes = document.createElement("td");
+            tdAcoes.appendChild(btnExcluir);
+            tdAcoes.appendChild(btnEditar);
+
+            linha.appendChild(tdAcoes);
 
             corpoTabela.appendChild(linha);
         });
