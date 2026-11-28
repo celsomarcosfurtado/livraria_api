@@ -12,8 +12,8 @@
 
     <div class="container">
         <header class="topo">
-            <h1>Livraria</h1>
-            <button class="btn btn-primario">Cadastrar</button>
+            <h1>Livraria do Professor</h1>
+            <button class="btn btn-primario" id="btn-cadastrar">Cadastrar</button>
         </header>
         <main>
             <table id="tabela" class="tabela">
@@ -29,49 +29,97 @@
     </div>
 
     <script type="module">
-        const url = "http://10.39.45.39:8080/v1/api/livros";
 
-        const corpoTabela = document.getElementById("corpo-tabela");
+        carregarLista();
 
-        const resposta = await fetch(url);
-        const dados = await resposta.json();
-        
-        // Carregar os dados na tabela
-        dados.forEach(livro => {
-            const linha = document.createElement("tr");
-            const btnExcluir = document.createElement("button");
-            const btnEditar = document.createElement("button");
+        async function carregarLista() {
+            const url = "http://10.39.45.39:8080/v1/api/livros";
 
-            btnExcluir.innerText = "Excluir";
-            btnExcluir.classList.add("btn", "btn-excluir");
+            //const tabela = document.getElementById("tabela");
+            //tabela.innerHTML = "";
+            const corpoTabela = document.getElementById("corpo-tabela");
+            corpoTabela.innerHTML = "";
 
-            btnEditar.innerText = "Editar";
-            btnEditar.classList.add("btn", "btn-editar");
+            const btnCadastrar = document.getElementById("btn-cadastrar");
+            btnCadastrar.addEventListener("click", () => {
+                window.location.href = "cadastro-livro.html";
+            });
 
-            const id = livro.id;
-            const titulo = livro.titulo;
-            const autor = livro.autor;
+            const resposta = await fetch(url, { method: "GET" });
 
-            const tdId = document.createElement("td");
-            tdId.textContent = id;
-            linha.appendChild(tdId);
+            const dados = await resposta.json();
 
-            const tdTitulo = document.createElement("td");
-            tdTitulo.textContent = titulo;
-            linha.appendChild(tdTitulo);
+            // Carregar os dados na tabela
+            dados.forEach(livro => {
+                const linha = document.createElement("tr");
+                const btnExcluir = document.createElement("button");
+                const btnEditar = document.createElement("button");
 
-            const tdAutor = document.createElement("td");
-            tdAutor.textContent = autor;
-            linha.appendChild(tdAutor);
+                btnExcluir.innerText = "Excluir";
+                btnExcluir.classList.add("btn", "btn-excluir");
+                btnExcluir.addEventListener("click", () => {
+                    excluir(livro.id, livro.titulo);
+                });
 
-            const tdAcoes = document.createElement("td");
-            tdAcoes.appendChild(btnExcluir);
-            tdAcoes.appendChild(btnEditar);
+                btnEditar.innerText = "Editar";
+                btnEditar.classList.add("btn", "btn-editar");
+                btnEditar.addEventListener("click", () => {
+                    window.location.href = `atualizar-livro.html?id=${livro.id}`
+                });
 
-            linha.appendChild(tdAcoes);
+                const id = livro.id;
+                const titulo = livro.titulo;
+                const autor = livro.autor;
 
-            corpoTabela.appendChild(linha);
-        });
+                const tdId = document.createElement("td");
+                tdId.textContent = id;
+                linha.appendChild(tdId);
+
+                const tdTitulo = document.createElement("td");
+                tdTitulo.textContent = titulo;
+                linha.appendChild(tdTitulo);
+
+                const tdAutor = document.createElement("td");
+                tdAutor.textContent = autor;
+                linha.appendChild(tdAutor);
+
+                const tdAcoes = document.createElement("td");
+                tdAcoes.appendChild(btnExcluir);
+                tdAcoes.appendChild(btnEditar);
+
+                linha.appendChild(tdAcoes);
+
+                corpoTabela.appendChild(linha);
+            });
+        }
+
+        async function excluir(idLivro, tituloLivro) {
+            
+            const mensagem = `Confirma a exclusão do livro ${idLivro} - ${tituloLivro}?`;
+
+            const opcao = confirm(mensagem);
+
+            if (opcao == false) {
+                return;
+            }
+            
+            const urlDelete = `http://10.39.45.39:8080/v1/api/livros/${idLivro}`;
+
+            const res = await fetch(
+                urlDelete,
+                {
+                    method: "DELETE"
+                }
+            );
+
+            if (res.status == "204") {
+                alert("Livro excluído com sucesso!!");
+                carregarLista();
+            } else {
+                alert("Ocorreu um erro durante a exclusão!");
+            }
+
+        }
 
     </script>
 
