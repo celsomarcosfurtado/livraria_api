@@ -5,6 +5,17 @@ body {
     background-color: #f4f6f8;
 }
 
+ul {
+    display: flex;
+    flex-direction: row;
+    gap: 8px;
+}
+
+li {
+    list-style: none;
+    font-size: 20px;
+}
+
 .container {
     max-width: 800px;
     margin: 0 auto;

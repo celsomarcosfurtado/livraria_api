@@ -58,10 +58,19 @@
     </main>
 
     <script type="module">
-        const url = `http://10.39.45.39:8080/v1/api/livros/${id}`;
 
-        const resposta = await fetch(url);
-        const editoras = await resposta.json();
+        const urlParametro = new URLSearchParams(window.location.search);
+        const id = urlParametro.get("id");
+        
+        const url = `http://10.39.45.39:8080/v1/api/livros/${id}`;
+        const urlEditoras = "http://10.39.45.39:8080/v1/api/editoras";
+
+        const respostaLivro = await fetch(url);
+        const livro = await respostaLivro.json();
+        console.log(livro);
+    
+        const respostaEditoras = await fetch(urlEditoras);
+        const editoras = await respostaEditoras.json();
 
         // Obter uma instância do select
         const editoraSelect = document.getElementById("editora");
@@ -76,10 +85,31 @@
         // Obter uma instância do botão salvar
         const btnSalvar = document.getElementById("btn_salvar");
 
+        // Preecher o formulário com os dados da resposta http
+        const inputTitulo = document.getElementById("titulo");
+        inputTitulo.value = livro.titulo;
+
+        const inputAutor = document.getElementById("autor");
+        inputAutor.value = livro.autor;
+
+        const inputPreco = document.getElementById("preco");
+        inputPreco.value = livro.preco;
+
+        const inputAnoEdicao = document.getElementById("ano_edicao");
+        inputAnoEdicao.value = livro.anoEdicao;
+
+        const inputDataLancamento = document.getElementById("data_lancamento");
+        inputDataLancamento.value = livro.dataLancamento;
+
+        // Selecionar a editora do livro
+        const selectEditora = document.getElementById("editora");
+        selectEditora.value = livro.editora.id;
+
         // Adicionar um ouvinte de clique no botão
         btnSalvar.addEventListener("click", async (event) => {
             event.preventDefault();
-            const payLoad = {
+            const livroAtualizado = {
+                id: Number(livro.id),
                 titulo: document.getElementById("titulo").value.trim(),
                 autor: document.getElementById("autor").value.trim(),
                 preco: Number(document.getElementById("preco").value.trim()),
@@ -90,18 +120,16 @@
                 }
             };
 
-            console.log(JSON.stringify(payLoad));
-
             // Fazer a requisição
             const urlPost = "http://10.39.45.39:8080/v1/api/livros";
 
             const response = await fetch(urlPost, {
-                method: "POST",
+                method: "PUT",
                 headers: {"Content-Type": "application/json"},
-                body: JSON.stringify(payLoad)
+                body: JSON.stringify(livroAtualizado)
             });
 
-            alert("Livro Cadastrado com sucesso!");
+            alert("Livro atualizado com sucesso!");
         });
 
 

@@ -16,6 +16,7 @@
             <button class="btn btn-primario" id="btn-cadastrar">Cadastrar</button>
         </header>
         <main>
+            <h2 id="total-livros">Total de livros: 25</h2>
             <table id="tabela" class="tabela">
                 <thead>
                     <th>ID</th>
@@ -25,20 +26,32 @@
                 </thead>
                 <tbody id="corpo-tabela" class="corpo-tabela"></tbody>
             </table>
+            <!-- Páginas do resultado -->
+            <ul id="paginacao"><!-- Aqui vão os números das páginas --></ul>
         </main>
     </div>
 
     <script type="module">
 
+        const paginacao = document.getElementById("paginacao");
+        const urlBase = "http://10.39.45.39:8080/v1/api/livros";
+
         carregarLista();
 
         async function carregarLista() {
-            const url = "http://10.39.45.39:8080/v1/api/livros";
+            const urlParametro = new URLSearchParams(window.location.search);
+            const numeroPagina = Number(urlParametro.get("page"));
+            console.log(numeroPagina);
+
+            const url = `${urlBase}?size=6&page=${numeroPagina - 1}&sort=titulo,ASC`;
+            console.log(url);
 
             //const tabela = document.getElementById("tabela");
             //tabela.innerHTML = "";
             const corpoTabela = document.getElementById("corpo-tabela");
             corpoTabela.innerHTML = "";
+
+            const totalLivros = document.getElementById("total-livros");
 
             const btnCadastrar = document.getElementById("btn-cadastrar");
             btnCadastrar.addEventListener("click", () => {
@@ -49,8 +62,10 @@
 
             const dados = await resposta.json();
 
+            totalLivros.innerText = `Total de livros ${dados.totalElements}`;
+
             // Carregar os dados na tabela
-            dados.forEach(livro => {
+            dados.content.forEach(livro => {
                 const linha = document.createElement("tr");
                 const btnExcluir = document.createElement("button");
                 const btnEditar = document.createElement("button");
@@ -90,7 +105,18 @@
                 linha.appendChild(tdAcoes);
 
                 corpoTabela.appendChild(linha);
+
             });
+
+            // Criando a paginação
+            const totalPaginas = Number(dados.totalPages);
+
+            for (let i = 0; i < totalPaginas; i++){
+                const pagina = document.createElement("li");
+                pagina.innerHTML = `<a href='index.html?page=${i+1}'>${i + 1}</a>`;
+                paginacao.appendChild(pagina);
+            }
+
         }
 
         async function excluir(idLivro, tituloLivro) {
